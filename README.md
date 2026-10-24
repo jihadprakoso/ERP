@@ -1,59 +1,105 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Mini ERP — Laravel 13
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Aplikasi **Mini ERP** berbasis Laravel 13 untuk mengelola data operasional perusahaan: karyawan, departemen, penggajian (payroll), dan transaksi penjualan. Dibuat sebagai showcase portofolio dengan arsitektur MVC Laravel, Eloquent ORM, validasi request, dan Blade templating.
 
-## About Laravel
+## Fitur
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+| Modul | Kemampuan |
+|---|---|
+| **Autentikasi** | Login/logout dengan session guard, proteksi CSRF, `session()->regenerate()` setelah login, dan POST logout |
+| **Dashboard** | Kartu statistik (total karyawan, departemen, beban gaji bulan berjalan, total penjualan) + tabel data terbaru |
+| **Karyawan** | CRUD lengkap (tambah, edit, hapus) dengan relasi ke departemen, validasi email unik |
+| **Penggajian** | Generate slip gaji (gaji pokok + tunjangan − potongan = net), ubah status paid/pending, cetak slip, hapus |
+| **Penjualan** | CRUD log sales order + perubahan status (pending / processing / completed / cancelled) |
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Persyaratan
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+- **PHP >= 8.3** — wajib. Laravel 13 memakai sintaks PHP 8.3+ sehingga **PHP 8.2 bawaan XAMPP tidak dapat menjalankan aplikasi ini** (akan muncul `syntax error, unexpected token "{"`).
+- Composer (dependency sudah ter-`vendor`, tidak perlu install ulang)
+- Node.js (opsional, untuk Vite)
 
-## Learning Laravel
+Versi yang terverifikasi: **Laravel Framework 13.15.0** dengan **PHP 8.4.25**.
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+## Menjalankan
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
-
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+Karena Apache XAMPP memakai PHP 8.2, jalankan aplikasi dengan PHP CLI global (8.4):
 
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+cd ERP
+php artisan serve --host=127.0.0.1 --port=8000
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+Lalu buka **http://127.0.0.1:8000**
 
-## Contributing
+> Alternatif: gunakan Laravel Herd (PHP 8.4 + Nginx) dengan meng-*park* folder proyek.
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+## Akun Demo
 
-## Code of Conduct
+| Email | Password |
+|---|---|
+| `admin@erp.com` | `admin` |
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+## Database
 
-## Security Vulnerabilities
+Secara default aplikasi memakai **SQLite** (`DB_CONNECTION=sqlite`, file `database/database.sqlite`) sehingga tidak perlu konfigurasi server database — cocok untuk portofolio yang langsung bisa dijalankan.
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+Untuk berpindah ke MySQL/MariaDB, ubah `.env`:
 
-## License
+```env
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=db_erp
+DB_USERNAME=root
+DB_PASSWORD=
+```
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
-# ERP
+Lalu jalankan ulang migrasi:
+
+```bash
+php artisan migrate:fresh --seed
+```
+
+### Reset data
+
+```bash
+php artisan migrate:fresh --seed
+```
+
+Seeder (`DatabaseSeeder`) mengisi: 1 user admin, 3 departemen (HR/IT/Marketing), 2 karyawan, 2 record payroll, dan 2 sales order. Semua memakai `updateOrCreate`/`firstOrCreate` sehingga aman dijalankan berulang.
+
+## Struktur
+
+```
+ERP/
+├── app/
+│   ├── Http/Controllers/    # Auth, Dashboard, Employee, Payroll, SalesOrder
+│   └── Models/              # User, Department, Employee, Payroll, SalesOrder
+├── database/
+│   ├── migrations/          # users, cache, jobs, departments, employees, payrolls, sales_orders
+│   ├── seeders/             # DatabaseSeeder (data demo)
+│   └── database.sqlite      # DB default (SQLite)
+├── resources/views/
+│   ├── layouts/app.blade.php    # Shell sidebar + tema dark
+│   ├── auth/login.blade.php
+│   ├── dashboard.blade.php
+│   ├── employees/index.blade.php
+│   ├── payrolls/index.blade.php
+│   ├── payrolls/payslip.blade.php
+│   └── sales/index.blade.php
+└── routes/web.php
+```
+
+## Keamanan
+
+- Semua form POST/PUT/DELETE memakai `@csrf` / `@method` (CSRF protection aktif).
+- **Logout hanya menerima POST** — mencegah logout-CSRF lewat link/prefetch.
+- Password disimpan dengan `Hash::make()` (BCRYPT) dan diverifikasi via `Auth::attempt()`.
+- Seluruh input divalidasi melalui `$request->validate()` dengan aturan tipe, panjang, dan `exists:`/`unique:`.
+- Mass assignment terbatas lewat properti `$fillable` di setiap model.
+- Output Blade otomatis di-escape (`{{ }}`), mencegah XSS.
+- Foreign key `onDelete('cascade')` pada `employees.department_id` dan `payrolls.employee_id`.
+
+## Teknologi
+
+Laravel 13 · PHP 8.4 · SQLite/MySQL · Blade · Bootstrap 5 · Font Awesome 6 · Eloquent ORM
