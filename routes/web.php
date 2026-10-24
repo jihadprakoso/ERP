@@ -16,7 +16,7 @@ Route::middleware('guest')->group(function () {
 // Authenticated App Routes
 Route::middleware('auth')->group(function () {
     Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
-    Route::get('/logout', [AuthController::class, 'logout'])->name('logout');
+    Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
     // Employees CRUD
     Route::resource('employees', EmployeeController::class)->except(['create', 'edit', 'show']);
